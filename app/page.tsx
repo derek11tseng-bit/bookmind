@@ -1,5 +1,5 @@
 "use client";
-
+import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -103,10 +103,17 @@ export default function HomePage() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    setTimeout(() => {
-      setBooks(MOCK_BOOKS);
+    async function fetchBooks() {
+      const { data, error } = await supabase
+        .from("books")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) console.error("Supabase error:", JSON.stringify(error));
+      setBooks(data || []);
       setLoading(false);
-    }, 600);
+    }
+    fetchBooks();
   }, []);
 
   const filteredBooks = books.filter(
